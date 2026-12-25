@@ -25,7 +25,7 @@ export function kit(d){
  const trim=(o,z,t,fr,sh,arch,q)=>{const {x,y}=o;todo.delete(o);K.b(x-1,y-(arch?34:1),68,90+(arch?33:0),z-t+4,3,o.lit?'#ffcf6b':d.dark||'#1c1a2c',o.lit?5:9);
   if(o.lit){K.b(x,y-(arch?33:0),66,88+(arch?33:0),z-14,2,'#ffd27a',5);K.b(x+31,y,4,88,z-10,4,fr);K.b(x,y+38,66,4,z-10,4,fr)}
   if(!q){K.b(x-7,y-(arch?0:7),7,95-(arch?7:0),z+5,8,fr);K.b(x+66,y-(arch?0:7),7,95-(arch?7:0),z+5,8,fr);arch?K.arc(x+33,y,z+1,36,5,fr):K.b(x-9,y-9,84,9,z+7,10,fr)}
-  if(o.lit&&!K.bd&&y>150){K.bd=1;K.bird(x+33,y+88,z+7)}K.b(x-11,y+88,88,9,z+15,20,fr);K.b(x-8,y+97,82,4,z+9,14,sh)};
+  if(o.lit&&!K.bd&&y>150){K.bd=1;d.kukla={x:x+33,y:y+88,z:z+3,win:o}}K.b(x-11,y+88,88,9,z+15,20,fr);K.b(x-8,y+97,82,4,z+9,14,sh)};
  // duvar: içindeki pencereler gerçekten oyulur
  K.wall=(x,y,w,h,z,dp,f,p,o={})=>{const t=64,s=shape([x,y,x+w,y,x+w,y+h,x,y+h]),ws=[...todo].filter(q=>q.x>x-1&&q.x+66<x+w+1&&q.y>y&&q.y+88<y+h+1);
   ws.forEach(q=>s.holes.push(holeOf(q,o.arch)));add(new T.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:10}).translate(0,0,z-t),f,p);if(dp>t)K.b(x,y,w,h,z-t,dp-t,f,p);
@@ -33,8 +33,6 @@ export function kit(d){
  // yuvarlak/eğik yüzeyde dışa taşan pencere kutusu
  K.bay=(o,z,f,fr,sh,arch)=>{if(!o||!todo.has(o))return;const {x,y}=o,u=arch?44:10,s=shape([x-11,y-u,x+77,y-u,x+77,y+97,x-11,y+97]);s.holes.push(holeOf(o,arch));add(new T.ExtrudeGeometry(s,{depth:60,bevelEnabled:false,curveSegments:10}).translate(0,0,z-60),f);trim(o,z,24,fr||d.sill[0],sh||d.sill[1],arch);o.z=z-10};
  K.bays=(z,f,arch,q=()=>1)=>[...todo].filter(q).forEach(o=>K.bay(o,typeof z=='function'?z(o):z,f,0,0,arch));
- // pencere önündeki keklik
- K.bird=(x,y,z)=>{const s=(a,b,c,p,q,r,f)=>K.sp(x+a,y-b,z+c,p,q,r,f);s(0,17,0,15,11,9,'#a08a78');s(-3,15,2,11,9,8.5,'#c9bdb0');for(let i=0;i<4;i++)s(-9+i*5,16,7,1.300,7,2.500,i%2?'#f6efe2':'#5a3326');s(-15,20,0,8,3.500,5,'#b5653a');s(9,24,0,7,8,6.500,'#f8f3ea');s(9,22,1,7.600,2.500,7,'#2a1f26');s(11,33,0,7,6.500,6,'#9a8f94');s(9,38,0,5,2,4.500,'#a8553a');s(18.500,32,0,4,2,2,'#e2333f');s(14,34,5,1.800,1.800,1.400,'#1c1018');[-3,4].forEach(q=>K.b(x+q,y-8,2,8,z+2,2,'#e2333f'))};
  // süs: ağaç, palmiye, sandık, korkuluk, mazgal, uzak şehir, deniz
  K.tree=(x,y,z,k,f,l)=>{K.cy(x,y-90*k,90*k,5*k,9*k,z,'#5a3f33',7,8);[[0,-112,0,46],[-30,-88,14,32],[32,-92,-8,34],[6,-90,30,30],[-6,-138,-10,30]].forEach(([a,b,c,r],i)=>K.sp(x+a*k,y+b*k,z+c*k,r*k,r*.85*k,r*k,i%2?l:f,8))};
  K.pine=(x,y,z,k,f)=>{K.cy(x,y-20*k,20*k,5*k,6*k,z,'#5a4030',0,7);[[46,60,100],[36,54,68],[25,48,36]].forEach(([r,h,o])=>K.cy(x,y-k*(170-o),h*k,0,r*k,z,f,8,9))};
@@ -86,7 +84,7 @@ function body(v,wood){
  const put=(g,f,x=0,y=0,z=0,o,par=G)=>{const q=new T.Mesh(g,typeof f=='string'?m(f,o):f);q.position.set(x,y,z);par.add(q);return q};
  const sp=(r,...a)=>new T.SphereGeometry(r,24,16,...a),cy=(a,b,h,s=24)=>new T.CylinderGeometry(a,b,h,s),bx=(a,b,c)=>new T.BoxGeometry(a,b,c);
  const skin=wood?'#d39a5c':v.skin||'#f0b48c',coat=wood?'#a86c3c':v.coat;
- put(new T.LatheGeometry([[0,47],[9,47],[17,44],[22,38],[24,29],[25,10],[27,-40],[27,-110]].map(a=>new T.Vector2(...a)),28).scale(1,1,.62),coat);
+ put(new T.LatheGeometry([[0,47],[9,47],[17,44],[22,38],[24,29],[25,10],[27,-40],[27,-110]].reverse().map(a=>new T.Vector2(...a)),28).scale(1,1,.62),coat);
  if(!wood){put(bx(.8,60,1),'#2c1433',0,2,15.6);[30,16,2].forEach(y=>put(sp(1.9),'#ffcf5a',4,y,15.5));[-1,1].forEach(s=>{const a=put(new T.CapsuleGeometry(6.5,20,6,12),coat,s*19,29,9);a.rotation.set(-1.05,0,s*-.45)})}
  if(!wood){const t=put(new T.TorusGeometry(10,4.2,10,24),v.scarf||'#fff0dc',0,46.5,0);t.rotation.x=Math.PI/2}
  const H=new T.Group();H.position.y=61;G.add(H);const h=(g,f,x,y,z,o)=>put(g,f,x,y,z,o,H);
@@ -156,6 +154,30 @@ export function render(o){ // o: e, x0,y0,x1,y1, list, time, scope:{px,py,r,ax,a
  if(o.scope){const s=o.scope,n=Math.max(8,Math.round(2*s.r*pr));if(rt.width!=n)rt.setSize(n,n);const q=s.r/s.Z;view(o.e,s.ax-q,s.ay-q,s.ax+q,s.ay+q);R.setRenderTarget(rt);R.clear();R.render(scene,cam);R.setRenderTarget(null)}
  view(o.e,o.x0,o.y0,o.x1,o.y1);R.clear();R.render(scene,cam);
  if(o.scope){const s=o.scope;dcam.left=0;dcam.right=o.w;dcam.top=0;dcam.bottom=-o.h;dcam.updateProjectionMatrix();disc.position.set(s.px,-s.py,0);disc.scale.set(s.r,s.r,1);R.clearDepth();R.render(dscene,dcam)}
+ if(o.gun)drawGun(o.gun,o.w,o.h);
+}
+/* ---------- Eldeki silah (dürbün kapalıyken) ---------- */
+let gs,gc;const held=new Map();
+function rifle(i,coat,hand){
+ const G=new T.Group(),put=(g,f,x,y,z,o)=>{const m=new T.Mesh(g,std(f,o));m.position.set(x,y,z);G.add(m);return m},bx=(a,b,c)=>new T.BoxGeometry(a,b,c),cy=(a,b,l,s=20)=>new T.CylinderGeometry(a,b,l,s).rotateX(Math.PI/2),mt={metalness:.65,roughness:.32},dk='#2c2438';
+ // z ileri doğru; namlu ucu z=1.3
+ if(i==0){put(bx(.05,.075,.5),'#8c4a3c',0,-.035,.2);put(bx(.045,.1,.3),'#8c4a3c',0,-.07,-.12);put(bx(.04,.045,.4),'#a35a48',0,-.03,.6);put(cy(.014,.017,.95),dk,0,.012,.83,mt);put(bx(.05,.05,.3),dk,0,.01,.2,mt);put(cy(.009,.009,.09),dk,.05,.01,.16,mt).rotation.y=1.57}
+ else if(i==1){put(bx(.062,.09,.62),'#0b7f86',0,-.01,.22);put(bx(.045,.13,.12),dk,0,-.11,.32,mt);put(bx(.04,.1,.06),dk,0,-.09,.05,mt);put(cy(.022,.022,.4),'#3c3350',0,.005,.72,mt);put(cy(.013,.013,.4),dk,0,.005,1.08,mt);for(let k=0;k<5;k++)put(cy(.027,.027,.02),'#0b7f86',0,.005,.6+k*.07)}
+ else if(i==2){put(bx(.085,.11,.62),'#a3242f',0,-.02,.18);put(bx(.06,.14,.14),dk,0,-.13,.26,mt);put(cy(.024,.03,.95),dk,0,.01,.83,mt);put(bx(.085,.055,.1),dk,0,.01,1.26,mt);[-1,1].forEach(s=>{const m=put(cy(.007,.007,.3),dk,s*.06,-.1,.85,mt);m.rotation.set(1.3,0,s*.35)})}
+ else{put(bx(.055,.06,1.05),'#a9713f',0,-.02,.42);put(bx(.05,.1,.28),'#7b4a2c',0,-.07,-.1);const c=new T.CatmullRomCurve3([[-.34,.01,.72],[-.2,.01,.9],[0,.01,.95],[.2,.01,.9],[.34,.01,.72]].map(a=>new T.Vector3(...a)));G.add(new T.Mesh(new T.TubeGeometry(c,24,.014,8),std(dk,mt)));[-1,1].forEach(s=>G.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(s*.34,.01,.72),new T.Vector3(0,.02,.35)),2,.004,5),std('#efe6d2'))));put(cy(.008,.008,.8),'#e0b070',0,.025,.82);put(new T.ConeGeometry(.018,.06,10).rotateX(Math.PI/2),'#e2333f',0,.025,1.25)}
+ // kırmızı nokta nişangâhı ve namlu ucu ışığı
+ put(bx(.05,.012,.09),dk,0,.045,.42,mt);const f=put(new T.TorusGeometry(.026,.005,8,24),dk,0,.075,.44,mt);put(new T.SphereGeometry(.008,10,8),'#ff2020',0,i==3?.045:.032,i==3?.95:1.27,{emissive:'#ff1010',emissiveIntensity:2});
+ // eller ve kollar
+ const arm=(x,y,z,X,Y,Z)=>{const a=new T.Vector3(x,y,z),b=new T.Vector3(X,Y,Z),m=new T.Mesh(new T.CylinderGeometry(.045,.07,a.distanceTo(b),16),std(coat));m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),a.clone().sub(b).normalize());G.add(m);put(new T.SphereGeometry(.05,16,12).scale(1,.85,1.15),hand,x,y+.01,z)};arm(-.01,-.075,.55,.32,-.42,.1);arm(-.02,-.1,.02,-.12,-.42,-.35);
+ return G;
+}
+function drawGun(o,w,h){
+ if(!gs){gs=new T.Scene();gs.add(new T.HemisphereLight('#ffffff','#8a7288',1.7));const l=new T.DirectionalLight('#fff0d8',2.6);l.position.set(2,4,1.5);gs.add(l);gc=new T.PerspectiveCamera(50,1,.02,20)}
+ const key=o.i+o.coat+o.hand;if(!held.has(key)){const g=rifle(o.i,o.coat,o.hand);held.set(key,g);gs.add(g)}held.forEach((g,k)=>g.visible=k==key);
+ const G=held.get(key);gc.aspect=w/h;gc.updateProjectionMatrix();gc.updateMatrixWorld();const t=Math.tan(Math.PI*25/180),nx=(o.px/w*2-1)*t*gc.aspect,ny=(1-o.py/h*2)*t;
+ // silah nişan noktasının biraz altından, namlusu noktaya bakacak şekilde durur
+ const k=Math.min(1,gc.aspect*.9);G.position.set(nx*.42+.13*k,ny*.42-.27-o.low*.9-o.rel*.12,-.55+o.rec*.09);G.scale.setScalar(.8);const q=1.6;G.lookAt(nx*q,(ny-.022)*q+o.rec*.12-o.rel*.5,-q);
+ R.clearDepth();R.render(gs,gc);
 }
 const ray=new T.Raycaster();
 export function hit(ax,ay,e){const o=V(e[0],e[1],D),d=V(ax,ay,0).sub(o).normalize();ray.set(o,d);const h=ray.intersectObject(world)[0];return h&&h.point.z>-1400?h:null}
