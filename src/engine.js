@@ -201,6 +201,10 @@ function moveTraffic(t){for(const c of cars){c.G.position.x=tx(c,t);if(c.run>0){
  else if(c.k=='boat'){c.in.position.y=-c.y+Math.sin(t*1.4+c.o)*3;c.in.rotation.z=Math.sin(t*1.1+c.o)*.03}else if(!c.metal)c.in.rotation.z=Math.sin(t*4+c.o)*.025}}
 export function traffic(ax,ay,e,t){for(const c of [...cars].sort((a,b)=>b.z-a.z)){const [x,y]=at(ax,ay,c.z,e);if(Math.abs(x-tx(c,t))<c.hw&&y<c.y&&y>c.y-c.h)return c}return null}
 export const scare=(c,t)=>{c.run=2.5;c.rt=t};
+// silah sesi: bütün yayalar koşar; calm: yeni düelloda yürümeye dönerler
+export const panic=t=>cars.forEach(c=>{if(c.in.limbs){c.run=9;c.rt=t}});
+export const walkers=t=>{moveTraffic(t);return cars.filter(c=>c.in.limbs).map(c=>tx(c,t))};
+export const calm=()=>cars.forEach(c=>c.run=0);
 /* ---------- Eldeki silah (dürbün kapalıyken) ---------- */
 let gs,gc;const held=new Map();
 function rifle(i,coat,hand){
