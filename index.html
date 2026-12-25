@@ -42,7 +42,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 #ammo i.x{background:#0000;opacity:.6}
 .sm{display:flex;gap:6px}.sm button{font-size:14px;padding:6px 12px;min-height:44px}
 button{box-shadow:inset 0 2px 0 #ffffff40,inset 0 -5px 0 #0000003d,0 4px 10px #1a0a2e55;transition:transform .08s,filter .08s}button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px);filter:brightness(.92)}
-.who,#wind{box-shadow:inset 0 2px 0 #ffffff33,0 5px 12px #1a0a2e66}#fire{background:radial-gradient(circle at 38% 28%,#ff8d86,#e2333f 48%,#a01529)!important}
+.bar{position:relative}.bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(20% - 2px),var(--ink) 0 calc(20% + 1px),transparent 0 calc(40% - 2px),var(--ink) 0 calc(40% + 1px),transparent 0 calc(60% - 2px),var(--ink) 0 calc(60% + 1px),transparent 0 calc(80% - 2px),var(--ink) 0 calc(80% + 1px),transparent 0)}.who,#wind{box-shadow:inset 0 2px 0 #ffffff33,0 5px 12px #1a0a2e66}#fire{background:radial-gradient(circle at 38% 28%,#ff8d86,#e2333f 48%,#a01529)!important}
 .ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round;display:block}
 .sm .two{display:flex;gap:6px}.sm .two button{width:46px;padding:0;display:grid;place-items:center}
 #set{display:grid;gap:12px;margin-bottom:20px}.row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center;background:#ead3b8;border-radius:14px;padding:12px}.row button{display:flex;gap:8px;align-items:center;padding:8px 10px;font-size:15px;touch-action:auto}.row button[aria-checked=true]{background:var(--teal);color:#fff}.row label{font-weight:700}.row input{display:block;width:100%;height:32px;accent-color:var(--red);margin:0}
@@ -4191,7 +4191,7 @@ function hud(){
 const free=()=>pick(spots.filter(s=>s!==E?.s&&!D.some(d=>d.s===s)));
 const newWind=()=>{const m=Math.max(0,wmax+M.wind);P.wind=m?pick([-1,1])*(1+(Math.random()*m|0)):0};
 function duel(n){
- kind='solo';setMap(tour(n));lv=n;const q=DIFF[dc],b=RIVALS[n],v={...b,aim:b.aim*q.aim,hide:b.hide*q.hide,dmg:b.dmg*q.dmg,decoy:b.decoy+q.decoy};wmax=v.wind;E=null;D=[];holes=[];W3.clearHoles();shots=[];fx=[];
+ kind='solo';hp=100;setMap(tour(n));lv=n;const q=DIFF[dc],b=RIVALS[n],v={...b,aim:b.aim*q.aim,hide:b.hide*q.hide,dmg:b.dmg*q.dmg,decoy:b.decoy+q.decoy};wmax=v.wind;E=null;D=[];holes=[];W3.clearHoles();shots=[];fx=[];
  E={v,hp:v.hp,s:null,u:0,st:'hide',t:-1.2,hurt:0};E.s=free();
  for(let i=0;i<v.decoy;i++)D.push({v,decoy:true,s:free(),u:1});
  Object.assign(P,{ammo:mag(),rel:0,bolt:0,want:false,duck:0});newWind();endT=0;mode='play';ui();hud();say(M.at?`${v.n} ${M.at}`:v.n+' sahada',1.8);cv.focus?.();
@@ -4215,7 +4215,7 @@ function inside(e,x,y){ // 2 kafa, 1 gövde
 function land(b){
  const X=b.x+b.w,Y=b.y,on=q=>W3.at(X,Y,q.s.z,b.e),[x,y]=on(E),z=E.s.z+20,k=E.hp>0?inside(E,x,y):0;
  if(k){
-  let d=kind=='solo'?(k==2?80:42)*1.25**lvl('dmg'):k==2?55:34,q=b.g.dmg*(k==2?b.g.head:1);d=Math.round(d*q);if(kind=='net'){NT.dealt+=d;E.lock=.5;push()}else if(kind=='hot')HS.hp[1-HS.cur]-=d;E.hp=Math.max(0,E.hp-d);E.hurt=.5;pts(k==2?150:60);
+  let d=kind=='solo'?E.v.hp*(k==2?.2:.14)*Math.min(1,130/E.v.hp)**.3*1.25**lvl('dmg'):k==2?20:16,q=b.g.dmg*(k==2?b.g.head:1);d=Math.min(Math.round(d*q),Math.ceil(E.v.hp/5));if(kind=='net'){NT.dealt+=d;E.lock=.5;push()}else if(kind=='hot')HS.hp[1-HS.cur]-=d;E.hp=Math.max(0,E.hp-d);E.hurt=.5;pts(k==2?150:60);
   if(k==2&&E.v.hat!='kukul'&&!E.v.keep){E.nohat=true;fx.push({z,x:E.s.x,y:E.s.y-75,vx:R(-60,60),vy:-190,t:1.6,hat:1,c:E.v.hc})}
   puff(x,y,E.v.coat,z);tone(k==2?1250:760,0,.25,.25);tone(k==2?1700:900,.08,.25,.2);
   if(E.hp<=0){E.st='down';E.flag=true;E.u=1;endT=2;pts(200+hp*2);say(k==2?'Kafadan! Rakip pes etti':'Rakip pes etti',2);[523,659,784,1046].forEach((f,i)=>tone(f,.25+i*.12,.3,.2))}
@@ -4230,7 +4230,7 @@ const puff=(x,y,c,z=0)=>{for(let i=0;i<9;i++)fx.push({z,x,y,vx:R(-70,70),vy:R(-1
 function hitMe(){
  noise(.6,900,.5);E.muz=.12;
  if(P.duck>.5){say('Siper seni korudu',1);tone(300,.05,.15,.2,'square');pts(25);return}
- hp=Math.max(0,hp-E.v.dmg*.8**lvl('armor'));flash=1;shake=calm?0:16;P.rec=1;hud();
+ hp=Math.max(0,hp-Math.min(20,E.v.dmg)*.8**lvl('armor'));flash=1;shake=calm?0:16;P.rec=1;hud();
  if(hp<=0){endT=1.4;say('Vuruldun',1.4)}else say('Vuruldun, siper al',1.1);
 }
 function step(dt){
@@ -4258,7 +4258,7 @@ function step(dt){
  }else if(E.st=='leave'){if(E.t>0)E.u=Math.max(0,1-E.t/.3);if(E.u<=0){E.st='hide';E.t=R(-.5,.3);if(Math.random()<.5){newWind();hud()}}}
 }
 function win(){
- hp=Math.min(100,hp+DIFF[dc].heal);
+ hp=100;
  if(lv+1>=RIVALS.length){run=null;save();mode='won';ui();return}
  mode='pick';offer=Object.keys(UPS).filter(k=>!(k=='dot'&&lvl(k))&&!(k=='aid'&&hp>=100)).sort(()=>Math.random()-.5).slice(0,3);
  run={lv:lv+1,up,hp,score,offer,df:dc};save();ui();
@@ -4365,7 +4365,7 @@ function netStep(dt){
 }
 
 /* ---------- Paneller ---------- */
-const HOW=['<b>Bul:</b> fareyi oynat veya parmağını sürükle. Parlayan dürbün rakibindir.','<b>Vur:</b> tıkla veya Ateş düğmesine bas. Kafa isabeti iki kat hasar verir.','<b>Korun:</b> parıltı kızarınca Boşluk tuşunu ya da Siper al düğmesini basılı tut.','<b>Hesapla:</b> her rüzgâr sayısı, mermiyi dürbünde bir çizgi kaydırır.'];
+const HOW=['<b>Bul:</b> fareyi oynat veya parmağını sürükle. Parlayan dürbün rakibindir.','<b>Vur:</b> tıkla veya Ateş düğmesine bas. Kafa isabeti daha çok hasar verir.','<b>Dayan:</b> herkesin 5 canı var. Bir mermi en çok 1 can götürür.','<b>Korun:</b> parıltı kızarınca Boşluk tuşunu ya da Siper al düğmesini basılı tut.','<b>Hesapla:</b> her rüzgâr sayısı, mermiyi dürbünde bir çizgi kaydırır.'];
 const two=()=>{mode='two';ui()};
 let shared='';
 async function invite(){const u=location.origin+location.pathname+'?oda='+NT.code;try{if(navigator.share&&matchMedia('(pointer: coarse)').matches){await navigator.share({title:'Camdaki Keklik',text:'Seninle düello yapmak istiyorum! Oda kodu: '+NT.code,url:u});return}await navigator.clipboard.writeText(u);shared='Link kopyalandı. Arkadaşına yapıştırıp gönder.'}catch(e){if(e?.name=='AbortError')return;shared='Bu linki arkadaşına gönder: '+u}if(mode=='wait')ui();shared=''}
