@@ -16,5 +16,4 @@ Dünyanın ünlü yerlerinde geçen, tarayıcıda oynanan 3D düello oyunu. Üye
 
 - `index.html`: oyunun tamamı, tek dosya
 - `src/`: 3D motorun, haritaların ve canlı bağlantının okunabilir kaynağı (derlenmiş hali `index.html` içindedir)
-- `src/doku.py`: tuğla, taş, asfalt gibi dokuları hesaplayan betik (dokular bu oyun için üretildi)
 - `UCUNCU-TARAF.md`: kullanılan kütüphaneler ve lisansları
